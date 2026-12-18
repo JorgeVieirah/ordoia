@@ -1,0 +1,21 @@
+name: Tarefa do Jorge
+description: Algo que só o Jorge pode fazer (contas, celular, decisões)
+title: "[Jorge] "
+labels: ["jorge"]
+body:
+  - type: textarea
+    id: tarefa
+    attributes:
+      label: O que precisa ser feito
+    validations:
+      required: true
+  - type: input
+    id: motivo
+    attributes:
+      label: Por que só o Jorge
+      placeholder: "Conta dele, aparelho dele, decisão dele..."
+  - type: input
+    id: etapa
+    attributes:
+      label: Etapa do plano
+      placeholder: "Etapa 1"

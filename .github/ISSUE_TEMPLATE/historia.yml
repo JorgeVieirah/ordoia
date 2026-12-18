@@ -1,0 +1,40 @@
+name: História
+description: Uma história do backlog, com critério de aceite
+title: "[História] "
+labels: ["historia"]
+body:
+  - type: input
+    id: caso_de_uso
+    attributes:
+      label: Caso de uso de origem
+      placeholder: UC01
+    validations:
+      required: true
+  - type: textarea
+    id: historia
+    attributes:
+      label: História
+      value: |
+        Como usuário, quero ... para ...
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      value: |
+        - [ ] Dado ..., quando ..., então ...
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: ["Alta", "Média", "Baixa"]
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependências e protótipo
+      description: Outras issues de que depende e link da tela no Penpot, se tiver.

@@ -1,0 +1,39 @@
+name: Bug
+description: Algo não funciona como deveria
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: o_que
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do app e do Android
+      placeholder: "OrdoIA 0.1.0, Android 14"
+  - type: dropdown
+    id: gravidade
+    attributes:
+      label: Gravidade
+      options: ["Crítico (trava ou perde dados)", "Alto", "Médio", "Baixo"]
+    validations:
+      required: true

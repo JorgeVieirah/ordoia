@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">OrdoIA</string>
+    <string name="welcome_subtitle">Suas tarefas, em ordem.</string>
+</resources>
