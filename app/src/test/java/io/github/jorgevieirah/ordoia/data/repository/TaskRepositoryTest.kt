@@ -211,14 +211,14 @@ class TaskRepositoryTest {
 
     @Test
     fun repetida_concluida_com_atraso_pede_para_redefinir_o_prazo() = runTest {
-        // Prazo segunda 14/12; concluída no sábado 19/12.
-        val segundaPassada = LocalDate.parse("2026-12-14")
-        val id = tasks.capture("Relatório semanal", dueDate = segundaPassada)
-        tasks.update(id, TaskDraft("Relatório semanal", dueDate = segundaPassada, recurrence = Recurrence.weekly(MONDAY)))
+        // Prazo segunda 07/12, concluída no sábado 19/12: a próxima pela regra (14/12) já passou.
+        val prazo = LocalDate.parse("2026-12-07")
+        val id = tasks.capture("Relatório semanal", dueDate = prazo)
+        tasks.update(id, TaskDraft("Relatório semanal", dueDate = prazo, recurrence = Recurrence.weekly(MONDAY)))
 
         val next = tasks.complete(id).nextOccurrence!!
 
-        assertEquals(LocalDate.parse("2026-12-14").plusWeeks(1), next.dueDate)
+        assertEquals(LocalDate.parse("2026-12-14"), next.dueDate)
         assertTrue(next.needsReschedule)
         assertEquals(LocalDate.parse("2026-12-21"), next.suggestedDate)
     }
