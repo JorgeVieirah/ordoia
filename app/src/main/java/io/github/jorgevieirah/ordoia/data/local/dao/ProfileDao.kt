@@ -13,15 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.github.jorgevieirah.ordoia
+package io.github.jorgevieirah.ordoia.data.local.dao
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import io.github.jorgevieirah.ordoia.data.local.entity.ProfileEntity
+import kotlinx.coroutines.flow.Flow
 
-/** Teste mínimo para o CI ter algo a rodar até a camada de dados (A4) chegar. */
-class SmokeTest {
-    @Test
-    fun soma_basica() {
-        assertEquals(4, 2 + 2)
-    }
+@Dao
+interface ProfileDao {
+    @Query("SELECT * FROM profile WHERE id = 1")
+    fun observe(): Flow<ProfileEntity?>
+
+    @Query("SELECT * FROM profile WHERE id = 1")
+    suspend fun get(): ProfileEntity?
+
+    @Upsert
+    suspend fun upsert(profile: ProfileEntity)
+
+    @Query("DELETE FROM profile")
+    suspend fun deleteAll()
 }
