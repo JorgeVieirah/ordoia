@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.OrdoIA" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Fundo escuro do tema com vidro, para não piscar branco ao abrir. -->
+    <style name="Theme.OrdoIA" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ordo_background</item>
+    </style>
 </resources>
