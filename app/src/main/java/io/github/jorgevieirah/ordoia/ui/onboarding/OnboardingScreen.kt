@@ -67,6 +67,7 @@ import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
 import io.github.jorgevieirah.ordoia.ui.theme.Accent
 import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
 import io.github.jorgevieirah.ordoia.ui.theme.OrdoIATheme
+import io.github.jorgevieirah.ordoia.ui.theme.listColor
 
 @Composable
 fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
@@ -168,7 +169,7 @@ fun OnboardingScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.heightIn(min = 44.dp),
                         ) {
-                            Box(Modifier.size(10.dp).background(Color(list.color), CircleShape))
+                            Box(Modifier.size(10.dp).background(listColor(list.color), CircleShape))
                             Text(list.name, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
