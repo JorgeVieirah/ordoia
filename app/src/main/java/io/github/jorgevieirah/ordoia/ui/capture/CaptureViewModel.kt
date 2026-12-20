@@ -61,4 +61,9 @@ class CaptureViewModel @Inject constructor(
         }
         return true
     }
+
+    /** Desfazer da exclusão feita na tela da Tarefa, que já fechou quando o aviso aparece. */
+    fun undoDelete(taskId: String) {
+        viewModelScope.launch { tasks.undoDelete(taskId) }
+    }
 }

@@ -82,6 +82,7 @@ import io.github.jorgevieirah.ordoia.R
 import io.github.jorgevieirah.ordoia.domain.model.NextOccurrence
 import io.github.jorgevieirah.ordoia.domain.model.TaskItem
 import io.github.jorgevieirah.ordoia.ui.components.CompleteCircle
+import io.github.jorgevieirah.ordoia.ui.components.EmptyState
 import io.github.jorgevieirah.ordoia.ui.components.GlassCard
 import io.github.jorgevieirah.ordoia.ui.components.TaskRow
 import io.github.jorgevieirah.ordoia.ui.components.glass
@@ -98,6 +99,7 @@ fun TodayRoute(
     nickname: String?,
     snackbar: SnackbarHostState,
     onOpenInbox: () -> Unit,
+    onOpenTask: (String) -> Unit,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -151,6 +153,7 @@ fun TodayRoute(
         onComplete = viewModel::complete,
         onPostpone = viewModel::postpone,
         onOpenInbox = onOpenInbox,
+        onOpenTask = onOpenTask,
     )
 
     reschedule?.let { next ->
@@ -179,6 +182,7 @@ fun TodayScreen(
     onComplete: (TaskItem) -> Unit,
     onPostpone: (TaskItem) -> Unit,
     onOpenInbox: () -> Unit,
+    onOpenTask: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -190,10 +194,10 @@ fun TodayScreen(
         item(key = "quick") { QuickField(quick, onQuickChange, onQuickSubmit) }
         item(key = "mode") { ViewSwitch(view, onViewChange) }
         when (view) {
-            TodayView.WIDGETS -> widgets(state, today, onComplete, onOpenInbox)
+            TodayView.WIDGETS -> widgets(state, today, onComplete, onOpenInbox, onOpenTask)
             TodayView.LISTA -> {
-                section("overdue", R.string.section_overdue, state.overdue, today, onComplete, onPostpone, isOverdue = true)
-                section("today", R.string.section_today, state.dueToday, today, onComplete, onPostpone, isOverdue = false)
+                section("overdue", R.string.section_overdue, state.overdue, today, onComplete, onPostpone, onOpenTask, isOverdue = true)
+                section("today", R.string.section_today, state.dueToday, today, onComplete, onPostpone, onOpenTask, isOverdue = false)
             }
         }
         if (state.isEmpty) item(key = "empty") { EmptyToday() }
@@ -290,6 +294,7 @@ private fun LazyListScope.section(
     today: LocalDate,
     onComplete: (TaskItem) -> Unit,
     onPostpone: (TaskItem) -> Unit,
+    onOpenTask: (String) -> Unit,
     isOverdue: Boolean,
 ) {
     if (tasks.isEmpty()) return
@@ -312,6 +317,7 @@ private fun LazyListScope.section(
                     showDueToday = false,
                     onComplete = { onComplete(task) },
                     onSnooze = { onPostpone(task) },
+                    onOpen = { onOpenTask(task.id) },
                 )
             }
         }
@@ -323,6 +329,7 @@ private fun LazyListScope.widgets(
     today: LocalDate,
     onComplete: (TaskItem) -> Unit,
     onOpenInbox: () -> Unit,
+    onOpenTask: (String) -> Unit,
 ) {
     item(key = "stats") {
         Row(
@@ -354,7 +361,7 @@ private fun LazyListScope.widgets(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            row.forEach { task -> TaskTile(task, today, { onComplete(task) }, Modifier.weight(1f)) }
+            row.forEach { task -> TaskTile(task, today, { onComplete(task) }, { onOpenTask(task.id) }, Modifier.weight(1f)) }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
@@ -415,7 +422,7 @@ private fun CountTile(
 }
 
 @Composable
-private fun TaskTile(task: TaskItem, today: LocalDate, onComplete: () -> Unit, modifier: Modifier = Modifier) {
+private fun TaskTile(task: TaskItem, today: LocalDate, onComplete: () -> Unit, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val due = task.dueDate
     val meta = when {
@@ -423,7 +430,7 @@ private fun TaskTile(task: TaskItem, today: LocalDate, onComplete: () -> Unit, m
         task.subtasksTotal > 0 -> "${task.subtasksDone}/${task.subtasksTotal}"
         else -> Labels.recurrence(task.recurrence)
     }
-    Box(modifier.aspectRatio(1f).glass(RoundedCornerShape(24.dp))) {
+    Box(modifier.aspectRatio(1f).glass(RoundedCornerShape(24.dp)).clickable(onClick = onOpen)) {
         Column(Modifier.fillMaxSize().padding(14.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -464,22 +471,7 @@ private fun TaskTile(task: TaskItem, today: LocalDate, onComplete: () -> Unit, m
 
 @Composable
 private fun EmptyToday() {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(Icons.Rounded.TaskAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
-        Text(
-            stringResource(R.string.today_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
-        )
-        Text(
-            stringResource(R.string.today_empty_text),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    EmptyState(Icons.Rounded.TaskAlt, stringResource(R.string.today_empty_title), stringResource(R.string.today_empty_text))
 }
 
 /** H10: a repetida foi concluída com atraso e a próxima data já passou. */
