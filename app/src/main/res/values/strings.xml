@@ -1,4 +1,30 @@
 <resources>
     <string name="app_name" translatable="false">OrdoIA</string>
-    <string name="welcome_subtitle">Suas tarefas, em ordem.</string>
+
+    <!-- Barra inferior -->
+    <string name="nav_today">Hoje</string>
+    <string name="nav_inbox">Entrada</string>
+    <string name="nav_upcoming">Próximos</string>
+    <string name="nav_lists">Listas</string>
+
+    <!-- Títulos -->
+    <string name="title_today">Hoje</string>
+    <string name="title_inbox">Caixa de entrada</string>
+    <string name="title_upcoming">Próximos dias</string>
+    <string name="title_lists">Listas</string>
+
+    <string name="greeting">Olá, %1$s!</string>
+    <string name="placeholder_coming_soon">Esta tela chega nos próximos PRs da A5.</string>
+
+    <!-- Primeiro uso (H02, H03) -->
+    <string name="onboarding_title">Bem-vindo ao OrdoIA</string>
+    <string name="onboarding_subtitle">Tudo fica salvo só no seu celular. Leva 10 segundos.</string>
+    <string name="onboarding_name_label">Como quer ser chamado?</string>
+    <string name="onboarding_name_placeholder">Seu nome ou apelido</string>
+    <string name="onboarding_accent_label">Cor de destaque</string>
+    <string name="onboarding_accent_item">Cor %1$s</string>
+    <string name="onboarding_lists_label">Suas listas para começar</string>
+    <string name="onboarding_lists_hint">Dá para renomear, trocar a cor ou excluir depois.</string>
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_start">Começar</string>
 </resources>

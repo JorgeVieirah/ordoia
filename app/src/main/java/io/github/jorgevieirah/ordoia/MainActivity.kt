@@ -19,56 +19,40 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.jorgevieirah.ordoia.ui.MainViewModel
+import io.github.jorgevieirah.ordoia.ui.OrdoApp
+import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
+import io.github.jorgevieirah.ordoia.ui.onboarding.OnboardingRoute
 import io.github.jorgevieirah.ordoia.ui.theme.OrdoIATheme
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: MainViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            OrdoIATheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    WelcomeScreen(modifier = Modifier.padding(innerPadding))
-                }
-            }
+        setContent { OrdoRoot(viewModel) }
+    }
+}
+
+@Composable
+private fun OrdoRoot(viewModel: MainViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    when (val s = state) {
+        // Enquanto lê o perfil, mostra só o fundo, para não piscar a tela errada.
+        MainViewModel.UiState.Loading -> OrdoIATheme { OrdoBackground(Modifier.fillMaxSize()) {} }
+        MainViewModel.UiState.Onboarding -> OnboardingRoute()
+        is MainViewModel.UiState.Ready -> OrdoIATheme(accent = s.accent) {
+            OrdoApp(inboxCount = s.inboxCount, nickname = s.nickname)
         }
-    }
-}
-
-@Composable
-fun WelcomeScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineLarge,
-        )
-        Text(
-            text = stringResource(R.string.welcome_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun WelcomeScreenPreview() {
-    OrdoIATheme {
-        WelcomeScreen()
     }
 }

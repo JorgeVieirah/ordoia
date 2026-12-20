@@ -1,0 +1,144 @@
+/*
+ * Copyright 2026 The OrdoIA Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.jorgevieirah.ordoia.ui
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.github.jorgevieirah.ordoia.R
+import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
+import io.github.jorgevieirah.ordoia.ui.screens.PlaceholderScreen
+import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
+
+/** Os 4 destinos da barra inferior (A2). Lista e Tarefa abrem por cima, nos próximos PRs. */
+enum class TopDestination(val route: String, val labelRes: Int, val titleRes: Int, val icon: ImageVector) {
+    HOJE("hoje", R.string.nav_today, R.string.title_today, Icons.Rounded.Today),
+    ENTRADA("entrada", R.string.nav_inbox, R.string.title_inbox, Icons.Rounded.Inbox),
+    PROXIMOS("proximos", R.string.nav_upcoming, R.string.title_upcoming, Icons.Rounded.DateRange),
+    LISTAS("listas", R.string.nav_lists, R.string.title_lists, Icons.AutoMirrored.Rounded.FormatListBulleted),
+}
+
+@Composable
+fun OrdoApp(inboxCount: Int, nickname: String?) {
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val current = backStack?.destination
+
+    OrdoBackground(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                OrdoNavigationBar(
+                    isSelected = { dest -> current?.hierarchy?.any { it.route == dest.route } == true },
+                    inboxCount = inboxCount,
+                    onSelect = { dest ->
+                        navController.navigate(dest.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            },
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = TopDestination.HOJE.route,
+                modifier = Modifier.padding(padding),
+            ) {
+                TopDestination.entries.forEach { dest ->
+                    composable(dest.route) {
+                        PlaceholderScreen(
+                            title = stringResource(dest.titleRes),
+                            greeting = if (dest == TopDestination.HOJE) nickname else null,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrdoNavigationBar(
+    isSelected: (TopDestination) -> Boolean,
+    inboxCount: Int,
+    onSelect: (TopDestination) -> Unit,
+) {
+    val glass = LocalGlass.current
+    Box(Modifier.border(width = 1.dp, color = glass.border)) {
+        NavigationBar(containerColor = glass.card.compositeOver(glass.background)) {
+            TopDestination.entries.forEach { dest ->
+                val label = stringResource(dest.labelRes)
+                NavigationBarItem(
+                    selected = isSelected(dest),
+                    onClick = { onSelect(dest) },
+                    label = { Text(label) },
+                    icon = {
+                        if (dest == TopDestination.ENTRADA && inboxCount > 0) {
+                            BadgedBox(badge = { Badge { Text(inboxCount.toString()) } }) {
+                                Icon(dest.icon, contentDescription = null)
+                            }
+                        } else {
+                            Icon(dest.icon, contentDescription = null)
+                        }
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+private fun Color.compositeOver(background: Color): Color {
+    val a = alpha
+    return Color(
+        red = red * a + background.red * (1 - a),
+        green = green * a + background.green * (1 - a),
+        blue = blue * a + background.blue * (1 - a),
+        alpha = 1f,
+    )
+}

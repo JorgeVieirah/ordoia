@@ -1,0 +1,53 @@
+/*
+ * Copyright 2026 The OrdoIA Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.github.jorgevieirah.ordoia.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jorgevieirah.ordoia.domain.repository.ProfileRepository
+import io.github.jorgevieirah.ordoia.domain.repository.TaskRepository
+import io.github.jorgevieirah.ordoia.ui.theme.Accent
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** Estado de topo do app: se mostra o primeiro uso, a cor de destaque e o contador da Caixa de entrada. */
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    profileRepository: ProfileRepository,
+    taskRepository: TaskRepository,
+) : ViewModel() {
+
+    sealed interface UiState {
+        data object Loading : UiState
+        data object Onboarding : UiState
+        data class Ready(val nickname: String?, val accent: Accent, val inboxCount: Int) : UiState
+    }
+
+    val state: StateFlow<UiState> = combine(
+        profileRepository.observe(),
+        taskRepository.observeInbox(),
+    ) { profile, inbox ->
+        if (!profile.onboardingDone) {
+            UiState.Onboarding
+        } else {
+            UiState.Ready(profile.nickname, Accent.fromStored(profile.accentColor), inbox.size)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)
+}

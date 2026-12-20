@@ -15,37 +15,89 @@
  */
 package io.github.jorgevieirah.ordoia.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
-// Cores provisórias. O tema definitivo vem da frente A2 (Design).
-private val Indigo = Color(0xFF3F51B5)
-private val IndigoLight = Color(0xFFB8C3FF)
+/**
+ * Cores do efeito vidro (A2): fundo com manchas de cor e cartões translúcidos.
+ * Sem vidro, os cartões usam as cores sólidas do Material 3.
+ */
+@Immutable
+data class GlassColors(
+    val enabled: Boolean,
+    val background: Color,
+    val card: Color,
+    val border: Color,
+    val separator: Color,
+    val sheet: Color,
+    val blobs: List<Color>,
+)
 
-private val LightColors = lightColorScheme(primary = Indigo)
-private val DarkColors = darkColorScheme(primary = IndigoLight)
+private val DarkGlass = GlassColors(
+    enabled = true,
+    background = Color(0xFF0D0E1C),
+    card = Color.White.copy(alpha = 0.07f),
+    border = Color.White.copy(alpha = 0.13f),
+    separator = Color.White.copy(alpha = 0.09f),
+    sheet = Color(0xFF1E1F34).copy(alpha = 0.92f),
+    blobs = listOf(
+        Color(0xFF3D4FD4).copy(alpha = 0.55f),
+        Color(0xFF8622D9).copy(alpha = 0.38f),
+        Color(0xFF005CBD).copy(alpha = 0.35f),
+    ),
+)
 
+private val LightGlass = GlassColors(
+    enabled = true,
+    background = Color(0xFFEEF0FF),
+    card = Color.White.copy(alpha = 0.55f),
+    border = Color.White.copy(alpha = 0.8f),
+    separator = Color(0xFF1B1B1F).copy(alpha = 0.08f),
+    sheet = Color.White.copy(alpha = 0.92f),
+    blobs = listOf(
+        Color(0xFF3D4FD4).copy(alpha = 0.30f),
+        Color(0xFF8622D9).copy(alpha = 0.22f),
+        Color(0xFF005CBD).copy(alpha = 0.22f),
+    ),
+)
+
+val LocalGlass = staticCompositionLocalOf { DarkGlass }
+
+/**
+ * Tema do OrdoIA. O padrão é escuro com vidro, como aprovado na A2.
+ * A troca de tema e de vidro nas Configurações chega num PR seguinte.
+ */
 @Composable
 fun OrdoIATheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    glass: Boolean = true,
+    accent: Accent = Accent.DEFAULT,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
+    val base = if (darkTheme) DarkColors else LightColors
+    val colors = if (darkTheme) {
+        base.copy(primary = accent.dark, onPrimary = accent.onDark)
+    } else {
+        base.copy(primary = accent.light)
     }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    val glassColors = when {
+        glass && darkTheme -> DarkGlass
+        glass -> LightGlass
+        else -> GlassColors(
+            enabled = false,
+            background = colors.surface,
+            card = colors.surfaceContainer,
+            border = Color.Transparent,
+            separator = colors.outlineVariant,
+            sheet = colors.surfaceContainerLow,
+            blobs = emptyList(),
+        )
+    }
+    CompositionLocalProvider(LocalGlass provides glassColors) {
+        MaterialTheme(colorScheme = colors, typography = OrdoTypography, content = content)
+    }
 }

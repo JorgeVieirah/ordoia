@@ -50,6 +50,14 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
+      - name: Publicar o esquema do Room
+        uses: actions/upload-artifact@v7
+        with:
+          name: room-schemas-${{ github.sha }}
+          path: app/schemas/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Publicar relatórios
         if: always()
         uses: actions/upload-artifact@v7

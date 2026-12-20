@@ -33,3 +33,5 @@ Todo pull request e todo push na `main` rodam o [CI](.github/workflows/ci.yml). 
 ## Licença
 
 [Apache 2.0](LICENSE).
+
+A fonte Roboto Flex, incluída em `app/src/main/res/font/`, é distribuída sob a SIL Open Font License 1.1 ([licenses/RobotoFlex-OFL.txt](licenses/RobotoFlex-OFL.txt)). Os ícones Material Symbols vêm da biblioteca `material-icons-extended`, sob Apache 2.0.
