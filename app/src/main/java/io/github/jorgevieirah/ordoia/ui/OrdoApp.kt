@@ -44,7 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -86,7 +86,7 @@ fun OrdoApp(
     val currentTop = TopDestination.entries.firstOrNull { dest -> current?.hierarchy?.any { it.route == dest.route } == true }
     val snackbar = remember { SnackbarHostState() }
     var captureOpen by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
+    val resources = LocalResources.current
 
     val goTo: (TopDestination) -> Unit = { dest ->
         navController.navigate(dest.route) {
@@ -102,7 +102,7 @@ fun OrdoApp(
                 CaptureTarget.Today -> R.string.msg_captured
                 CaptureTarget.Inbox -> R.string.msg_captured_inbox
             }
-            snackbar.showSnackbar(context.getString(text))
+            snackbar.showSnackbar(resources.getString(text))
         }
     }
 

@@ -69,7 +69,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -104,21 +104,21 @@ fun TodayRoute(
     val quick by viewModel.quick.collectAsStateWithLifecycle()
     var view by rememberSaveable { mutableStateOf(TodayView.WIDGETS) }
     var reschedule by remember { mutableStateOf<NextOccurrence?>(null) }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val today = viewModel.today
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { message ->
-            val undo = context.getString(R.string.action_undo)
+            val undo = resources.getString(R.string.action_undo)
             when (message) {
                 is TodayViewModel.Message.Completed -> {
                     val next = message.next
                     if (next?.needsReschedule == true) reschedule = next
                     val text = when {
-                        next != null -> context.getString(R.string.msg_completed_next, Labels.relative(next.dueDate, today))
-                        message.withSubtasks -> context.getString(R.string.msg_completed_with_subtasks)
-                        else -> context.getString(R.string.msg_completed)
+                        next != null -> resources.getString(R.string.msg_completed_next, Labels.relative(next.dueDate, today))
+                        message.withSubtasks -> resources.getString(R.string.msg_completed_with_subtasks)
+                        else -> resources.getString(R.string.msg_completed)
                     }
                     scope.launch {
                         val result = snackbar.showSnackbar(text, undo, duration = SnackbarDuration.Short)
@@ -129,11 +129,11 @@ fun TodayRoute(
                     }
                 }
                 is TodayViewModel.Message.Postponed -> scope.launch {
-                    val result = snackbar.showSnackbar(context.getString(R.string.msg_postponed), undo, duration = SnackbarDuration.Short)
+                    val result = snackbar.showSnackbar(resources.getString(R.string.msg_postponed), undo, duration = SnackbarDuration.Short)
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoPostpone(message.taskId, message.previousDue)
                 }
                 TodayViewModel.Message.Captured -> scope.launch {
-                    snackbar.showSnackbar(context.getString(R.string.msg_captured), duration = SnackbarDuration.Short)
+                    snackbar.showSnackbar(resources.getString(R.string.msg_captured), duration = SnackbarDuration.Short)
                 }
             }
         }
