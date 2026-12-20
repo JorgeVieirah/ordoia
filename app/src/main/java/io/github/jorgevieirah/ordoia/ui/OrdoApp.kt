@@ -21,10 +21,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Badge
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +38,14 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,9 +58,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.jorgevieirah.ordoia.R
+import io.github.jorgevieirah.ordoia.ui.capture.CaptureSheet
+import io.github.jorgevieirah.ordoia.ui.capture.CaptureTarget
+import io.github.jorgevieirah.ordoia.ui.capture.CaptureViewModel
 import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
 import io.github.jorgevieirah.ordoia.ui.screens.PlaceholderScreen
 import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
+import io.github.jorgevieirah.ordoia.ui.today.TodayRoute
 
 /** Os 4 destinos da barra inferior (A2). Lista e Tarefa abrem por cima, nos próximos PRs. */
 enum class TopDestination(val route: String, val labelRes: Int, val titleRes: Int, val icon: ImageVector) {
@@ -60,25 +75,61 @@ enum class TopDestination(val route: String, val labelRes: Int, val titleRes: In
 }
 
 @Composable
-fun OrdoApp(inboxCount: Int, nickname: String?) {
+fun OrdoApp(
+    inboxCount: Int,
+    nickname: String?,
+    captureViewModel: CaptureViewModel = hiltViewModel(),
+) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val current = backStack?.destination
+    val currentTop = TopDestination.entries.firstOrNull { dest -> current?.hierarchy?.any { it.route == dest.route } == true }
+    val snackbar = remember { SnackbarHostState() }
+    var captureOpen by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    val goTo: (TopDestination) -> Unit = { dest ->
+        navController.navigate(dest.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    LaunchedEffect(captureViewModel) {
+        captureViewModel.events.collect { target ->
+            val text = when (target) {
+                CaptureTarget.Today -> R.string.msg_captured
+                CaptureTarget.Inbox -> R.string.msg_captured_inbox
+            }
+            snackbar.showSnackbar(context.getString(text))
+        }
+    }
+
+    // H05: no Hoje a tarefa já ganha prazo de hoje; nas outras telas vai para a Caixa de entrada.
+    val target = if (currentTop == TopDestination.HOJE) CaptureTarget.Today else CaptureTarget.Inbox
 
     OrdoBackground(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
+            snackbarHost = { SnackbarHost(snackbar) },
+            floatingActionButton = {
+                // Em Listas o + vai criar lista, o que chega no PR 4.
+                if (currentTop != TopDestination.LISTAS) {
+                    FloatingActionButton(
+                        onClick = { captureOpen = true },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.capture_title))
+                    }
+                }
+            },
             bottomBar = {
                 OrdoNavigationBar(
-                    isSelected = { dest -> current?.hierarchy?.any { it.route == dest.route } == true },
+                    isSelected = { dest -> dest == currentTop },
                     inboxCount = inboxCount,
-                    onSelect = { dest ->
-                        navController.navigate(dest.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onSelect = goTo,
                 )
             },
         ) { padding ->
@@ -87,15 +138,26 @@ fun OrdoApp(inboxCount: Int, nickname: String?) {
                 startDestination = TopDestination.HOJE.route,
                 modifier = Modifier.padding(padding),
             ) {
-                TopDestination.entries.forEach { dest ->
+                composable(TopDestination.HOJE.route) {
+                    TodayRoute(
+                        nickname = nickname,
+                        snackbar = snackbar,
+                        onOpenInbox = { goTo(TopDestination.ENTRADA) },
+                    )
+                }
+                TopDestination.entries.filter { it != TopDestination.HOJE }.forEach { dest ->
                     composable(dest.route) {
-                        PlaceholderScreen(
-                            title = stringResource(dest.titleRes),
-                            greeting = if (dest == TopDestination.HOJE) nickname else null,
-                        )
+                        PlaceholderScreen(title = stringResource(dest.titleRes))
                     }
                 }
             }
+        }
+        if (captureOpen) {
+            CaptureSheet(
+                target = target,
+                onSubmit = { title -> captureViewModel.capture(title, target) },
+                onDismiss = { captureOpen = false },
+            )
         }
     }
 }

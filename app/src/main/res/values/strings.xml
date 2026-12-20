@@ -13,7 +13,6 @@
     <string name="title_upcoming">Próximos dias</string>
     <string name="title_lists">Listas</string>
 
-    <string name="greeting">Olá, %1$s!</string>
     <string name="placeholder_coming_soon">Esta tela chega nos próximos PRs da A5.</string>
 
     <!-- Primeiro uso (H02, H03) -->
@@ -27,4 +26,49 @@
     <string name="onboarding_lists_hint">Dá para renomear, trocar a cor ou excluir depois.</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_start">Começar</string>
+
+    <!-- Ações -->
+    <string name="action_undo">Desfazer</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_snooze">Adiar para amanhã</string>
+    <string name="action_complete_task">Concluir: %1$s</string>
+
+    <!-- Hoje (H08) -->
+    <string name="today_subtitle">Olá, %1$s · %2$s</string>
+    <string name="today_done_of_total">%1$d de %2$d feitas</string>
+    <plurals name="today_late">
+        <item quantity="one">%d atrasada</item>
+        <item quantity="other">%d atrasadas</item>
+    </plurals>
+    <string name="today_quick_placeholder">Anotar tarefa para hoje</string>
+    <string name="today_view_list">Lista</string>
+    <string name="today_view_widgets">Widgets</string>
+    <string name="today_tile_done">%1$d de %2$d</string>
+    <string name="today_tile_late">Atrasadas</string>
+    <string name="today_tile_inbox">Na entrada</string>
+    <string name="today_empty_title">Nada para hoje</string>
+    <string name="today_empty_text">Aproveite ou puxe algo da Caixa de entrada.</string>
+    <string name="section_overdue">Atrasadas</string>
+    <string name="section_today">Para hoje</string>
+    <string name="section_title_count">%1$s · %2$d</string>
+
+    <!-- Avisos -->
+    <string name="msg_completed">Tarefa concluída</string>
+    <string name="msg_completed_with_subtasks">Concluída com as subtarefas abertas</string>
+    <string name="msg_completed_next">Feita. A próxima ficou para %1$s</string>
+    <string name="msg_postponed">Adiada para amanhã</string>
+    <string name="msg_captured">Tarefa anotada</string>
+    <string name="msg_captured_inbox">Anotada na Caixa de entrada</string>
+
+    <!-- Repetida concluída com atraso (H10) -->
+    <string name="reschedule_title">Concluída com atraso</string>
+    <string name="reschedule_text">A próxima repetição ficou para %1$s, que já passou. Quer mudar o prazo para %2$s?</string>
+    <string name="reschedule_accept">Mudar para %1$s</string>
+    <string name="reschedule_keep">Manter</string>
+
+    <!-- Captura (H04, H05) -->
+    <string name="capture_title">Capturar tarefa</string>
+    <string name="capture_hint_today">Vai para Hoje, com prazo de hoje.</string>
+    <string name="capture_hint_inbox">Vai para a Caixa de entrada.</string>
+    <string name="capture_placeholder">O que precisa ser feito?</string>
 </resources>

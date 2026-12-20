@@ -31,7 +31,7 @@ import io.github.jorgevieirah.ordoia.ui.components.GlassCard
 
 /** Tela provisória de cada destino, até o PR que a constrói de verdade. */
 @Composable
-fun PlaceholderScreen(title: String, greeting: String?, modifier: Modifier = Modifier) {
+fun PlaceholderScreen(title: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -39,13 +39,6 @@ fun PlaceholderScreen(title: String, greeting: String?, modifier: Modifier = Mod
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
-        if (greeting != null) {
-            Text(
-                stringResource(R.string.greeting, greeting),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         GlassCard(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.placeholder_coming_soon),
