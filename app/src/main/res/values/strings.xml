@@ -71,4 +71,68 @@
     <string name="capture_hint_today">Vai para Hoje, com prazo de hoje.</string>
     <string name="capture_hint_inbox">Vai para a Caixa de entrada.</string>
     <string name="capture_placeholder">O que precisa ser feito?</string>
+
+    <!-- Ações gerais -->
+    <string name="action_back">Voltar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_delete_task">Excluir tarefa</string>
+    <string name="action_complete">Concluir tarefa</string>
+    <string name="action_reopen">Desfazer conclusão</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_remove_tag">Remover etiqueta %1$s</string>
+    <string name="action_delete_subtask">Excluir subtarefa: %1$s</string>
+    <string name="section_title_text">%1$s · %2$s</string>
+    <string name="msg_deleted">Tarefa excluída</string>
+    <string name="msg_moved_to_list">Movida para %1$s</string>
+    <string name="msg_repeat_needs_due">Repetir exige prazo: ficou para hoje</string>
+
+    <!-- Prazo e prioridade -->
+    <string name="due_today">Hoje</string>
+    <string name="due_tomorrow">Amanhã</string>
+    <string name="due_in_7_days">Em 7 dias</string>
+    <string name="due_none">Sem prazo</string>
+    <string name="due_pick">Escolher data</string>
+    <string name="priority_high">Alta</string>
+    <string name="priority_medium">Média</string>
+    <string name="priority_low">Baixa</string>
+    <string name="priority_none">Nenhuma</string>
+    <string name="priority_chip_none">Prioridade</string>
+
+    <!-- Caixa de entrada (H06) -->
+    <plurals name="inbox_to_organize">
+        <item quantity="one">%d para organizar</item>
+        <item quantity="other">%d para organizar</item>
+    </plurals>
+    <string name="inbox_hint">Dê uma lista e a tarefa sai daqui. Mais novas primeiro.</string>
+    <string name="inbox_empty_title">Tudo organizado</string>
+    <string name="inbox_empty_text">A Caixa de entrada está vazia.</string>
+
+    <!-- Próximos dias (H16) -->
+    <string name="upcoming_subtitle">De amanhã até daqui a 7 dias</string>
+    <string name="upcoming_free">Livre</string>
+
+    <!-- Tarefa (H07, H10, H12, H13) -->
+    <string name="task_list">Lista</string>
+    <string name="task_due">Prazo</string>
+    <string name="task_priority">Prioridade</string>
+    <string name="task_tags">Etiquetas</string>
+    <string name="task_add_tag">+ etiqueta</string>
+    <string name="task_repeat">Repetir</string>
+    <string name="task_subtasks">Subtarefas</string>
+    <string name="task_add_subtask">+ Adicionar subtarefa</string>
+    <string name="task_notes">Notas</string>
+    <string name="task_notes_placeholder">Escreva uma nota</string>
+    <string name="repeat_none">Não repete</string>
+    <string name="repeat_daily">Todo dia</string>
+    <string name="repeat_weekly">Toda semana</string>
+    <string name="repeat_monthly">Todo mês</string>
+    <string name="repeat_monthly_day">Todo dia %1$d do mês</string>
+    <string name="weekday_mon">Seg</string>
+    <string name="weekday_tue">Ter</string>
+    <string name="weekday_wed">Qua</string>
+    <string name="weekday_thu">Qui</string>
+    <string name="weekday_fri">Sex</string>
+    <string name="weekday_sat">Sáb</string>
+    <string name="weekday_sun">Dom</string>
 </resources>

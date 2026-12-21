@@ -27,7 +27,9 @@ import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Badge
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -42,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
@@ -53,18 +56,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import io.github.jorgevieirah.ordoia.R
 import io.github.jorgevieirah.ordoia.ui.capture.CaptureSheet
 import io.github.jorgevieirah.ordoia.ui.capture.CaptureTarget
 import io.github.jorgevieirah.ordoia.ui.capture.CaptureViewModel
 import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
+import io.github.jorgevieirah.ordoia.ui.inbox.InboxRoute
 import io.github.jorgevieirah.ordoia.ui.screens.PlaceholderScreen
+import io.github.jorgevieirah.ordoia.ui.task.TaskDetailRoute
+import io.github.jorgevieirah.ordoia.ui.task.TaskDetailViewModel
+import io.github.jorgevieirah.ordoia.ui.upcoming.UpcomingRoute
 import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
 import io.github.jorgevieirah.ordoia.ui.today.TodayRoute
+import kotlinx.coroutines.launch
 
 /** Os 4 destinos da barra inferior (A2). Lista e Tarefa abrem por cima, nos próximos PRs. */
 enum class TopDestination(val route: String, val labelRes: Int, val titleRes: Int, val icon: ImageVector) {
@@ -73,6 +83,9 @@ enum class TopDestination(val route: String, val labelRes: Int, val titleRes: In
     PROXIMOS("proximos", R.string.nav_upcoming, R.string.title_upcoming, Icons.Rounded.DateRange),
     LISTAS("listas", R.string.nav_lists, R.string.title_lists, Icons.AutoMirrored.Rounded.FormatListBulleted),
 }
+
+/** Tarefa aberta por cima das telas principais. */
+private const val TASK_ROUTE = "tarefa/{${TaskDetailViewModel.ARG_TASK_ID}}"
 
 @Composable
 fun OrdoApp(
@@ -87,6 +100,27 @@ fun OrdoApp(
     val snackbar = remember { SnackbarHostState() }
     var captureOpen by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
+    val onTask = current?.route == TASK_ROUTE
+
+    val openTask: (String) -> Unit = { id -> navController.navigate("tarefa/$id") }
+
+    // Volta só se a tela da Tarefa ainda estiver aberta (evita voltar duas vezes).
+    val closeTask: () -> Unit = {
+        if (navController.currentDestination?.route == TASK_ROUTE) navController.popBackStack()
+    }
+
+    val onTaskDeleted: (String) -> Unit = { id ->
+        closeTask()
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                resources.getString(R.string.msg_deleted),
+                resources.getString(R.string.action_undo),
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) captureViewModel.undoDelete(id)
+        }
+    }
 
     val goTo: (TopDestination) -> Unit = { dest ->
         navController.navigate(dest.route) {
@@ -114,8 +148,8 @@ fun OrdoApp(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbar) },
             floatingActionButton = {
-                // Em Listas o + vai criar lista, o que chega no PR 4.
-                if (currentTop != TopDestination.LISTAS) {
+                // Em Listas o + vai criar lista, o que chega no PR 4. Na Tarefa não há +.
+                if (currentTop != null && currentTop != TopDestination.LISTAS) {
                     FloatingActionButton(
                         onClick = { captureOpen = true },
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -126,11 +160,14 @@ fun OrdoApp(
                 }
             },
             bottomBar = {
-                OrdoNavigationBar(
-                    isSelected = { dest -> dest == currentTop },
-                    inboxCount = inboxCount,
-                    onSelect = goTo,
-                )
+                // A Tarefa abre por cima, sem a barra inferior (A2).
+                if (!onTask) {
+                    OrdoNavigationBar(
+                        isSelected = { dest -> dest == currentTop },
+                        inboxCount = inboxCount,
+                        onSelect = goTo,
+                    )
+                }
             },
         ) { padding ->
             NavHost(
@@ -143,12 +180,23 @@ fun OrdoApp(
                         nickname = nickname,
                         snackbar = snackbar,
                         onOpenInbox = { goTo(TopDestination.ENTRADA) },
+                        onOpenTask = openTask,
                     )
                 }
-                TopDestination.entries.filter { it != TopDestination.HOJE }.forEach { dest ->
-                    composable(dest.route) {
-                        PlaceholderScreen(title = stringResource(dest.titleRes))
-                    }
+                composable(TopDestination.ENTRADA.route) {
+                    InboxRoute(snackbar = snackbar, onOpenTask = openTask)
+                }
+                composable(TopDestination.PROXIMOS.route) {
+                    UpcomingRoute(snackbar = snackbar, onOpenTask = openTask)
+                }
+                composable(TopDestination.LISTAS.route) {
+                    PlaceholderScreen(title = stringResource(TopDestination.LISTAS.titleRes))
+                }
+                composable(
+                    route = TASK_ROUTE,
+                    arguments = listOf(navArgument(TaskDetailViewModel.ARG_TASK_ID) { type = NavType.StringType }),
+                ) {
+                    TaskDetailRoute(snackbar = snackbar, onBack = closeTask, onDeleted = onTaskDeleted)
                 }
             }
         }

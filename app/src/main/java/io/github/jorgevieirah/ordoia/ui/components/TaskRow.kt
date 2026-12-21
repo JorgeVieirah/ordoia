@@ -85,6 +85,7 @@ fun TaskRow(
     onComplete: () -> Unit,
     modifier: Modifier = Modifier,
     showDueToday: Boolean = true,
+    showDue: Boolean = true,
     onSnooze: (() -> Unit)? = null,
     onOpen: (() -> Unit)? = null,
 ) {
@@ -102,7 +103,7 @@ fun TaskRow(
                 .padding(vertical = 10.dp),
         ) {
             Text(task.title, style = MaterialTheme.typography.bodyLarge)
-            TaskMeta(task, today, showDueToday, Modifier.padding(top = 4.dp))
+            TaskMeta(task, today, showDueToday, Modifier.padding(top = 4.dp), showDue = showDue)
         }
         if (onSnooze != null) {
             IconButton(onClick = onSnooze) {
@@ -114,12 +115,18 @@ fun TaskRow(
 
 /** Lista, prazo, subtarefas, repetição e etiquetas, numa linha que quebra se precisar. */
 @Composable
-fun TaskMeta(task: TaskItem, today: LocalDate, showDueToday: Boolean, modifier: Modifier = Modifier) {
+fun TaskMeta(
+    task: TaskItem,
+    today: LocalDate,
+    showDueToday: Boolean,
+    modifier: Modifier = Modifier,
+    showDue: Boolean = true,
+) {
     val colors = MaterialTheme.colorScheme
     val due = task.dueDate
-    val showDue = due != null && (showDueToday || due != today)
+    val dueVisible = showDue && due != null && (showDueToday || due != today)
     val recurrence = Labels.recurrence(task.recurrence)
-    if (task.listName == null && !showDue && task.subtasksTotal == 0 && recurrence == null && task.tags.isEmpty()) return
+    if (task.listName == null && !dueVisible && task.subtasksTotal == 0 && recurrence == null && task.tags.isEmpty()) return
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -131,7 +138,7 @@ fun TaskMeta(task: TaskItem, today: LocalDate, showDueToday: Boolean, modifier: 
                 MetaText(task.listName)
             }
         }
-        if (showDue && due != null) {
+        if (dueVisible && due != null) {
             val late = due.isBefore(today)
             MetaIconText(Icons.Rounded.Event, Labels.day(due, today), if (late) colors.error else colors.onSurfaceVariant)
         }
