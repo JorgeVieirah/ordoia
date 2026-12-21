@@ -69,7 +69,7 @@ val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
 /**
  * Tema do OrdoIA. O padrão é escuro com vidro, como aprovado na A2.
- * A troca de tema e de vidro nas Configurações chega num PR seguinte.
+ * Tema e vidro podem ser trocados nas Configurações (H17).
  */
 @Composable
 fun OrdoIATheme(

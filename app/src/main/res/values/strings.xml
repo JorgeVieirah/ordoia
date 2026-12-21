@@ -13,7 +13,6 @@
     <string name="title_upcoming">Próximos dias</string>
     <string name="title_lists">Listas</string>
 
-    <string name="placeholder_coming_soon">Esta tela chega nos próximos PRs da A5.</string>
 
     <!-- Primeiro uso (H02, H03) -->
     <string name="onboarding_title">Bem-vindo ao OrdoIA</string>
@@ -135,4 +134,84 @@
     <string name="weekday_fri">Sex</string>
     <string name="weekday_sat">Sáb</string>
     <string name="weekday_sun">Dom</string>
+
+    <!-- Listas (H14, H15) -->
+    <string name="lists_count_none">Nenhuma lista</string>
+    <plurals name="lists_count">
+        <item quantity="one">%d lista</item>
+        <item quantity="other">%d listas</item>
+    </plurals>
+    <string name="lists_open_none">Nenhuma aberta</string>
+    <plurals name="lists_open">
+        <item quantity="one">%d aberta</item>
+        <item quantity="other">%d abertas</item>
+    </plurals>
+    <string name="lists_card_counts">%1$s · %2$d para hoje</string>
+    <string name="lists_new">Nova lista</string>
+    <string name="lists_tags">Etiquetas</string>
+    <string name="lists_archived">Arquivadas · %1$d</string>
+    <string name="lists_empty_title">Nenhuma lista</string>
+    <string name="lists_empty_text">Crie uma lista para separar suas tarefas.</string>
+    <string name="action_unarchive">Reativar</string>
+    <string name="action_create_list">Criar lista</string>
+    <string name="new_list_title">Nova lista</string>
+    <string name="new_list_hint">Dê um nome e escolha uma cor.</string>
+    <string name="new_list_placeholder">Nome da lista</string>
+    <string name="list_color_item">Cor %1$s</string>
+    <string name="color_blue">azul</string>
+    <string name="color_orange">laranja</string>
+    <string name="color_purple">roxa</string>
+    <string name="color_green">verde</string>
+    <string name="color_pink">rosa</string>
+    <string name="list_menu">Opções da lista</string>
+    <string name="list_menu_title">Editar lista</string>
+    <string name="list_menu_color">Cor</string>
+    <string name="list_archive">Arquivar lista</string>
+    <string name="list_delete">Excluir lista</string>
+    <string name="list_delete_title">Excluir “%1$s”?</string>
+    <plurals name="list_delete_text">
+        <item quantity="one">A lista tem %d tarefa. O que fazer com ela?</item>
+        <item quantity="other">A lista tem %d tarefas. O que fazer com elas?</item>
+    </plurals>
+    <string name="list_delete_move">Mover para a Caixa de entrada</string>
+    <string name="list_delete_all">Excluir junto com a lista</string>
+    <string name="list_quick_placeholder">Anotar tarefa nesta lista</string>
+    <string name="list_section_open">Abertas</string>
+    <string name="list_section_done">Concluídas</string>
+    <string name="list_show_done">Mostrar concluídas</string>
+    <string name="list_hide_done">Esconder concluídas</string>
+    <string name="list_empty_title">Lista vazia</string>
+    <string name="list_empty_text">Anote a primeira tarefa acima.</string>
+    <string name="capture_hint_list">Vai para esta lista.</string>
+    <string name="action_reopen_task">Reabrir: %1$s</string>
+    <string name="msg_list_created">Lista criada</string>
+    <string name="msg_list_archived">Lista arquivada</string>
+    <string name="msg_list_unarchived">Lista reativada</string>
+    <string name="msg_list_deleted">Lista excluída</string>
+
+    <!-- Etiqueta (H07) -->
+    <string name="tag_open_none">Nenhuma aberta com esta etiqueta</string>
+    <plurals name="tag_open_count">
+        <item quantity="one">%d aberta com esta etiqueta</item>
+        <item quantity="other">%d abertas com esta etiqueta</item>
+    </plurals>
+    <string name="tag_empty_title">Nenhuma tarefa aberta</string>
+    <string name="tag_empty_text">Nada aberto com esta etiqueta.</string>
+
+    <!-- Configurações (H17) -->
+    <string name="title_settings">Configurações</string>
+    <string name="settings_profile">Perfil</string>
+    <string name="settings_name_label">Nome ou apelido</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_dark_theme">Tema escuro</string>
+    <string name="settings_dark_theme_hint">Padrão do OrdoIA</string>
+    <string name="settings_glass">Efeito de vidro</string>
+    <string name="settings_glass_hint">Fundo colorido e cartões translúcidos</string>
+    <string name="settings_data">Dados</string>
+    <string name="settings_data_text">Tudo fica salvo só neste aparelho. Nada vai para a internet nesta versão.</string>
+    <string name="settings_erase">Apagar todos os dados</string>
+    <string name="settings_about">OrdoIA v%1$s · código aberto, licença Apache 2.0</string>
+    <string name="erase_title">Apagar todos os dados?</string>
+    <string name="erase_text">Tarefas, listas, etiquetas, nome e cor serão apagados deste aparelho, sem volta. Digite %1$s para confirmar.</string>
+    <string name="erase_confirm">Apagar</string>
 </resources>

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Repeat
@@ -45,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.jorgevieirah.ordoia.R
@@ -65,7 +67,10 @@ fun priorityRing(priority: Priority): Color = when (priority) {
 /** Círculo de concluir, com área de toque de 48 dp. */
 @Composable
 fun CompleteCircle(task: TaskItem, onComplete: () -> Unit, modifier: Modifier = Modifier) {
-    val label = stringResource(R.string.action_complete_task, task.title)
+    val label = stringResource(
+        if (task.isCompleted) R.string.action_reopen_task else R.string.action_complete_task,
+        task.title,
+    )
     Box(
         modifier = modifier
             .size(48.dp)
@@ -73,7 +78,22 @@ fun CompleteCircle(task: TaskItem, onComplete: () -> Unit, modifier: Modifier = 
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(24.dp).border(2.dp, priorityRing(task.priority), CircleShape))
+        if (task.isCompleted) {
+            // Concluída: círculo cheio com visto, como nas listas do protótipo.
+            Box(
+                Modifier.size(24.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        } else {
+            Box(Modifier.size(24.dp).border(2.dp, priorityRing(task.priority), CircleShape))
+        }
     }
 }
 
@@ -102,7 +122,12 @@ fun TaskRow(
                 .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
                 .padding(vertical = 10.dp),
         ) {
-            Text(task.title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                task.title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
+            )
             TaskMeta(task, today, showDueToday, Modifier.padding(top = 4.dp), showDue = showDue)
         }
         if (onSnooze != null) {

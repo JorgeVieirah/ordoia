@@ -18,6 +18,8 @@ package io.github.jorgevieirah.ordoia.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.jorgevieirah.ordoia.domain.repository.Appearance
+import io.github.jorgevieirah.ordoia.domain.repository.AppearanceRepository
 import io.github.jorgevieirah.ordoia.domain.repository.ProfileRepository
 import io.github.jorgevieirah.ordoia.domain.repository.TaskRepository
 import io.github.jorgevieirah.ordoia.ui.theme.Accent
@@ -32,22 +34,29 @@ import kotlinx.coroutines.flow.stateIn
 class MainViewModel @Inject constructor(
     profileRepository: ProfileRepository,
     taskRepository: TaskRepository,
+    appearanceRepository: AppearanceRepository,
 ) : ViewModel() {
 
     sealed interface UiState {
         data object Loading : UiState
         data object Onboarding : UiState
-        data class Ready(val nickname: String?, val accent: Accent, val inboxCount: Int) : UiState
+        data class Ready(
+            val nickname: String?,
+            val accent: Accent,
+            val inboxCount: Int,
+            val appearance: Appearance = Appearance(),
+        ) : UiState
     }
 
     val state: StateFlow<UiState> = combine(
         profileRepository.observe(),
         taskRepository.observeInbox(),
-    ) { profile, inbox ->
+        appearanceRepository.observe(),
+    ) { profile, inbox, appearance ->
         if (!profile.onboardingDone) {
             UiState.Onboarding
         } else {
-            UiState.Ready(profile.nickname, Accent.fromStored(profile.accentColor), inbox.size)
+            UiState.Ready(profile.nickname, Accent.fromStored(profile.accentColor), inbox.size, appearance)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)
 }

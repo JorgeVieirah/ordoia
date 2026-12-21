@@ -16,12 +16,15 @@
 package io.github.jorgevieirah.ordoia
 
 import android.os.Bundle
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,18 +43,34 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { OrdoRoot(viewModel) }
+        setContent {
+            OrdoRoot(viewModel) { dark ->
+                // Ícones da barra de status claros no tema escuro e escuros no tema claro.
+                val style = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+        }
     }
 }
 
 @Composable
-private fun OrdoRoot(viewModel: MainViewModel) {
+private fun OrdoRoot(viewModel: MainViewModel, onDarkThemeChange: (Boolean) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val dark = (state as? MainViewModel.UiState.Ready)?.appearance?.darkTheme ?: true
+    LaunchedEffect(dark) { onDarkThemeChange(dark) }
     when (val s = state) {
         // Enquanto lê o perfil, mostra só o fundo, para não piscar a tela errada.
         MainViewModel.UiState.Loading -> OrdoIATheme { OrdoBackground(Modifier.fillMaxSize()) {} }
         MainViewModel.UiState.Onboarding -> OnboardingRoute()
-        is MainViewModel.UiState.Ready -> OrdoIATheme(accent = s.accent) {
+        is MainViewModel.UiState.Ready -> OrdoIATheme(
+            darkTheme = s.appearance.darkTheme,
+            glass = s.appearance.glass,
+            accent = s.accent,
+        ) {
             OrdoApp(inboxCount = s.inboxCount, nickname = s.nickname)
         }
     }

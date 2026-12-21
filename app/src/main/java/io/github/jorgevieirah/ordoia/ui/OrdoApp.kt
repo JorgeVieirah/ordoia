@@ -68,7 +68,12 @@ import io.github.jorgevieirah.ordoia.ui.capture.CaptureTarget
 import io.github.jorgevieirah.ordoia.ui.capture.CaptureViewModel
 import io.github.jorgevieirah.ordoia.ui.components.OrdoBackground
 import io.github.jorgevieirah.ordoia.ui.inbox.InboxRoute
-import io.github.jorgevieirah.ordoia.ui.screens.PlaceholderScreen
+import io.github.jorgevieirah.ordoia.ui.list.ListDetailRoute
+import io.github.jorgevieirah.ordoia.ui.list.ListDetailViewModel
+import io.github.jorgevieirah.ordoia.ui.lists.ListsRoute
+import io.github.jorgevieirah.ordoia.ui.settings.SettingsRoute
+import io.github.jorgevieirah.ordoia.ui.tag.TagRoute
+import io.github.jorgevieirah.ordoia.ui.tag.TagViewModel
 import io.github.jorgevieirah.ordoia.ui.task.TaskDetailRoute
 import io.github.jorgevieirah.ordoia.ui.task.TaskDetailViewModel
 import io.github.jorgevieirah.ordoia.ui.upcoming.UpcomingRoute
@@ -76,7 +81,7 @@ import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
 import io.github.jorgevieirah.ordoia.ui.today.TodayRoute
 import kotlinx.coroutines.launch
 
-/** Os 4 destinos da barra inferior (A2). Lista e Tarefa abrem por cima, nos próximos PRs. */
+/** Os 4 destinos da barra inferior (A2). Lista, Etiqueta, Configurações e Tarefa abrem por cima. */
 enum class TopDestination(val route: String, val labelRes: Int, val titleRes: Int, val icon: ImageVector) {
     HOJE("hoje", R.string.nav_today, R.string.title_today, Icons.Rounded.Today),
     ENTRADA("entrada", R.string.nav_inbox, R.string.title_inbox, Icons.Rounded.Inbox),
@@ -84,8 +89,13 @@ enum class TopDestination(val route: String, val labelRes: Int, val titleRes: In
     LISTAS("listas", R.string.nav_lists, R.string.title_lists, Icons.AutoMirrored.Rounded.FormatListBulleted),
 }
 
-/** Tarefa aberta por cima das telas principais. */
+/** Tarefa aberta por cima das telas principais, sem a barra inferior. */
 private const val TASK_ROUTE = "tarefa/{${TaskDetailViewModel.ARG_TASK_ID}}"
+
+/** Lista e Etiqueta abrem por cima de Listas; Configurações, por cima de Hoje (A2). */
+private const val LIST_ROUTE = "lista/{${ListDetailViewModel.ARG_LIST_ID}}"
+private const val TAG_ROUTE = "etiqueta/{${TagViewModel.ARG_TAG_ID}}"
+private const val SETTINGS_ROUTE = "configuracoes"
 
 @Composable
 fun OrdoApp(
@@ -96,19 +106,29 @@ fun OrdoApp(
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val current = backStack?.destination
-    val currentTop = TopDestination.entries.firstOrNull { dest -> current?.hierarchy?.any { it.route == dest.route } == true }
+    val route = current?.route
+    // Destino aceso na barra: as telas que abrem por cima acendem a aba de onde vieram.
+    val currentTop = when (route) {
+        LIST_ROUTE, TAG_ROUTE -> TopDestination.LISTAS
+        SETTINGS_ROUTE -> TopDestination.HOJE
+        else -> TopDestination.entries.firstOrNull { dest -> current?.hierarchy?.any { it.route == dest.route } == true }
+    }
     val snackbar = remember { SnackbarHostState() }
     var captureOpen by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    val onTask = current?.route == TASK_ROUTE
+    val onTask = route == TASK_ROUTE
+    val openListId = if (route == LIST_ROUTE) backStack?.arguments?.getString(ListDetailViewModel.ARG_LIST_ID) else null
 
     val openTask: (String) -> Unit = { id -> navController.navigate("tarefa/$id") }
+    val openList: (String) -> Unit = { id -> navController.navigate("lista/$id") }
+    val openTag: (String) -> Unit = { id -> navController.navigate("etiqueta/$id") }
 
-    // Volta só se a tela da Tarefa ainda estiver aberta (evita voltar duas vezes).
-    val closeTask: () -> Unit = {
-        if (navController.currentDestination?.route == TASK_ROUTE) navController.popBackStack()
+    // Volta só se a tela ainda estiver aberta (evita voltar duas vezes).
+    val close: (String) -> Unit = { closing ->
+        if (navController.currentDestination?.route == closing) navController.popBackStack()
     }
+    val closeTask: () -> Unit = { close(TASK_ROUTE) }
 
     val onTaskDeleted: (String) -> Unit = { id ->
         closeTask()
@@ -122,8 +142,27 @@ fun OrdoApp(
         }
     }
 
+    val onListArchived: (String) -> Unit = { id ->
+        close(LIST_ROUTE)
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                resources.getString(R.string.msg_list_archived),
+                resources.getString(R.string.action_undo),
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) captureViewModel.unarchiveList(id)
+        }
+    }
+
+    val onListDeleted: () -> Unit = {
+        close(LIST_ROUTE)
+        scope.launch { snackbar.showSnackbar(resources.getString(R.string.msg_list_deleted)) }
+    }
+
     val goTo: (TopDestination) -> Unit = { dest ->
-        navController.navigate(dest.route) {
+        // Tocar na aba já acesa, de dentro de uma Lista ou das Configurações, volta para a aba.
+        val backToTab = dest == currentTop && route != dest.route && navController.popBackStack(dest.route, inclusive = false)
+        if (!backToTab) navController.navigate(dest.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
@@ -135,21 +174,27 @@ fun OrdoApp(
             val text = when (target) {
                 CaptureTarget.Today -> R.string.msg_captured
                 CaptureTarget.Inbox -> R.string.msg_captured_inbox
+                is CaptureTarget.InList -> R.string.msg_captured
             }
             snackbar.showSnackbar(resources.getString(text))
         }
     }
 
-    // H05: no Hoje a tarefa já ganha prazo de hoje; nas outras telas vai para a Caixa de entrada.
-    val target = if (currentTop == TopDestination.HOJE) CaptureTarget.Today else CaptureTarget.Inbox
+    // H05: no Hoje a tarefa já ganha prazo de hoje; numa Lista, nasce nela; no resto vai para a Caixa de entrada.
+    val target = when {
+        openListId != null -> CaptureTarget.InList(openListId)
+        route == TopDestination.HOJE.route -> CaptureTarget.Today
+        else -> CaptureTarget.Inbox
+    }
+    // O + aparece em Hoje, Entrada, Próximos e dentro de uma Lista, como no protótipo.
+    val showFab = route in setOf(TopDestination.HOJE.route, TopDestination.ENTRADA.route, TopDestination.PROXIMOS.route, LIST_ROUTE)
 
     OrdoBackground(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbar) },
             floatingActionButton = {
-                // Em Listas o + vai criar lista, o que chega no PR 4. Na Tarefa não há +.
-                if (currentTop != null && currentTop != TopDestination.LISTAS) {
+                if (showFab) {
                     FloatingActionButton(
                         onClick = { captureOpen = true },
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -181,6 +226,7 @@ fun OrdoApp(
                         snackbar = snackbar,
                         onOpenInbox = { goTo(TopDestination.ENTRADA) },
                         onOpenTask = openTask,
+                        onOpenSettings = { navController.navigate(SETTINGS_ROUTE) },
                     )
                 }
                 composable(TopDestination.ENTRADA.route) {
@@ -190,13 +236,34 @@ fun OrdoApp(
                     UpcomingRoute(snackbar = snackbar, onOpenTask = openTask)
                 }
                 composable(TopDestination.LISTAS.route) {
-                    PlaceholderScreen(title = stringResource(TopDestination.LISTAS.titleRes))
+                    ListsRoute(snackbar = snackbar, onOpenList = openList, onOpenTag = openTag)
+                }
+                composable(
+                    route = LIST_ROUTE,
+                    arguments = listOf(navArgument(ListDetailViewModel.ARG_LIST_ID) { type = NavType.StringType }),
+                ) {
+                    ListDetailRoute(
+                        snackbar = snackbar,
+                        onBack = { close(LIST_ROUTE) },
+                        onOpenTask = openTask,
+                        onArchived = onListArchived,
+                        onDeleted = onListDeleted,
+                    )
+                }
+                composable(
+                    route = TAG_ROUTE,
+                    arguments = listOf(navArgument(TagViewModel.ARG_TAG_ID) { type = NavType.StringType }),
+                ) {
+                    TagRoute(snackbar = snackbar, onBack = { close(TAG_ROUTE) }, onOpenTask = openTask)
+                }
+                composable(SETTINGS_ROUTE) {
+                    SettingsRoute(onBack = { close(SETTINGS_ROUTE) })
                 }
                 composable(
                     route = TASK_ROUTE,
                     arguments = listOf(navArgument(TaskDetailViewModel.ARG_TASK_ID) { type = NavType.StringType }),
                 ) {
-                    TaskDetailRoute(snackbar = snackbar, onBack = closeTask, onDeleted = onTaskDeleted)
+                    TaskDetailRoute(snackbar = snackbar, onBack = closeTask, onDeleted = onTaskDeleted, onOpenTag = openTag)
                 }
             }
         }

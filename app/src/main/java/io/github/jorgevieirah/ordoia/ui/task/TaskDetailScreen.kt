@@ -110,6 +110,7 @@ fun TaskDetailRoute(
     snackbar: SnackbarHostState,
     onBack: () -> Unit,
     onDeleted: (String) -> Unit,
+    onOpenTag: (String) -> Unit,
     viewModel: TaskDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -169,6 +170,10 @@ fun TaskDetailRoute(
         onWeekDay = viewModel::toggleWeekDay,
         onAddTag = viewModel::addTag,
         onRemoveTag = viewModel::removeTag,
+        onOpenTag = { tagId ->
+            viewModel.saveText()
+            onOpenTag(tagId)
+        },
         onAddSubtask = viewModel::addSubtask,
         onSubtaskDone = viewModel::setSubtaskDone,
         onDeleteSubtask = viewModel::deleteSubtask,
@@ -196,6 +201,7 @@ fun TaskDetailScreen(
     onWeekDay: (DayOfWeek) -> Unit,
     onAddTag: (String) -> Unit,
     onRemoveTag: (String) -> Unit,
+    onOpenTag: (String) -> Unit,
     onAddSubtask: (String) -> Unit,
     onSubtaskDone: (String, Boolean) -> Unit,
     onDeleteSubtask: (String) -> Unit,
@@ -283,7 +289,7 @@ fun TaskDetailScreen(
             }
 
             Label(R.string.task_tags)
-            TagEditor(task.tags, allTags, onAddTag, onRemoveTag)
+            TagEditor(task.tags, allTags, onAddTag, onRemoveTag, onOpenTag)
 
             Label(R.string.task_repeat)
             RepeatChips(task, onRecurrence, onWeekDay)
@@ -439,7 +445,13 @@ private fun RepeatChips(task: TaskDetail, onRecurrence: (RecurrenceType) -> Unit
 }
 
 @Composable
-private fun TagEditor(tags: List<Tag>, allTags: List<Tag>, onAdd: (String) -> Unit, onRemove: (String) -> Unit) {
+private fun TagEditor(
+    tags: List<Tag>,
+    allTags: List<Tag>,
+    onAdd: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onOpen: (String) -> Unit,
+) {
     var draft by rememberSaveable { mutableStateOf("") }
     val suggestions = if (draft.isBlank()) {
         emptyList()
@@ -450,9 +462,21 @@ private fun TagEditor(tags: List<Tag>, allTags: List<Tag>, onAdd: (String) -> Un
         tags.forEach { tag ->
             InputChip(
                 selected = false,
-                onClick = { onRemove(tag.id) },
+                // Tocar na etiqueta abre as tarefas dela; o X remove da tarefa.
+                onClick = { onOpen(tag.id) },
                 label = { Text("#${tag.name}", color = MaterialTheme.colorScheme.primary) },
-                trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove_tag, tag.name), modifier = Modifier.size(18.dp)) },
+                trailingIcon = {
+                    Box(
+                        Modifier.size(32.dp).clickable(role = Role.Button, onClick = { onRemove(tag.id) }),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.action_remove_tag, tag.name),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                },
             )
         }
     }

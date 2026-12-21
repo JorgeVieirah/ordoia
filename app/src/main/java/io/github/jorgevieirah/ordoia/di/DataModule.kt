@@ -28,6 +28,8 @@ import io.github.jorgevieirah.ordoia.data.repository.RoomListRepository
 import io.github.jorgevieirah.ordoia.data.repository.RoomProfileRepository
 import io.github.jorgevieirah.ordoia.data.repository.RoomTagRepository
 import io.github.jorgevieirah.ordoia.data.repository.RoomTaskRepository
+import io.github.jorgevieirah.ordoia.data.settings.PrefsAppearanceRepository
+import io.github.jorgevieirah.ordoia.domain.repository.AppearanceRepository
 import io.github.jorgevieirah.ordoia.domain.repository.ListRepository
 import io.github.jorgevieirah.ordoia.domain.repository.ProfileRepository
 import io.github.jorgevieirah.ordoia.domain.repository.TagRepository
@@ -67,4 +69,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProfileRepository(impl: RoomProfileRepository): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppearanceRepository(impl: PrefsAppearanceRepository): AppearanceRepository
 }
