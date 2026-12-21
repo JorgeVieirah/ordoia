@@ -31,7 +31,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.EventUpcoming
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Today
@@ -207,7 +207,7 @@ private fun InboxCard(
             AssistChip(
                 onClick = { onDue(today.plusDays(1)) },
                 label = { Text(stringResource(R.string.due_tomorrow)) },
-                leadingIcon = { Icon(Icons.Rounded.EventUpcoming, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                leadingIcon = { Icon(Icons.Rounded.Event, contentDescription = null, modifier = Modifier.size(18.dp)) },
             )
             val prioColor = when (task.priority) {
                 Priority.HIGH -> colors.error
