@@ -31,9 +31,26 @@ body:
       label: Versão do app e do Android
       placeholder: "OrdoIA 0.1.0, Android 14"
   - type: dropdown
+    id: historia
+    attributes:
+      label: História afetada
+      description: Veja a lista H01 a H17 em docs/qualidade/plano-de-testes.md
+      options: ["Nenhuma / não sei", "H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08", "H09", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17"]
+  - type: input
+    id: roteiro
+    attributes:
+      label: Item do roteiro do celular
+      description: Se achou o bug seguindo o roteiro, o número do item (ex. 3.7)
+      placeholder: "3.7"
+  - type: dropdown
     id: gravidade
     attributes:
       label: Gravidade
-      options: ["Crítico (trava ou perde dados)", "Alto", "Médio", "Baixo"]
+      description: "Crítico bloqueia a versão. Veja docs/qualidade/bugs.md"
+      options:
+        - "Crítico (fecha sozinho, perde dados ou uma história Alta não funciona)"
+        - "Alto (critério de aceite não cumprido, mas dá para contornar)"
+        - "Médio (errado, mas não impede o uso)"
+        - "Baixo (detalhe visual ou de texto)"
     validations:
       required: true
