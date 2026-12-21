@@ -85,6 +85,7 @@ fun CaptureSheet(
                     when (target) {
                         CaptureTarget.Today -> R.string.capture_hint_today
                         CaptureTarget.Inbox -> R.string.capture_hint_inbox
+                        is CaptureTarget.InList -> R.string.capture_hint_list
                     },
                 ),
                 style = MaterialTheme.typography.bodyMedium,

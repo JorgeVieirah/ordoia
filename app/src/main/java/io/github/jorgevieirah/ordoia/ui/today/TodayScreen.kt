@@ -34,22 +34,20 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -83,6 +81,7 @@ import io.github.jorgevieirah.ordoia.domain.model.NextOccurrence
 import io.github.jorgevieirah.ordoia.domain.model.TaskItem
 import io.github.jorgevieirah.ordoia.ui.components.CompleteCircle
 import io.github.jorgevieirah.ordoia.ui.components.EmptyState
+import io.github.jorgevieirah.ordoia.ui.components.QuickField
 import io.github.jorgevieirah.ordoia.ui.components.GlassCard
 import io.github.jorgevieirah.ordoia.ui.components.TaskRow
 import io.github.jorgevieirah.ordoia.ui.components.glass
@@ -100,6 +99,7 @@ fun TodayRoute(
     snackbar: SnackbarHostState,
     onOpenInbox: () -> Unit,
     onOpenTask: (String) -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -154,6 +154,7 @@ fun TodayRoute(
         onPostpone = viewModel::postpone,
         onOpenInbox = onOpenInbox,
         onOpenTask = onOpenTask,
+        onOpenSettings = onOpenSettings,
     )
 
     reschedule?.let { next ->
@@ -183,15 +184,16 @@ fun TodayScreen(
     onPostpone: (TaskItem) -> Unit,
     onOpenInbox: () -> Unit,
     onOpenTask: (String) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 96.dp),
     ) {
-        item(key = "header") { Header(today, nickname) }
+        item(key = "header") { Header(today, nickname, onOpenSettings) }
         item(key = "progress") { Progress(state) }
-        item(key = "quick") { QuickField(quick, onQuickChange, onQuickSubmit) }
+        item(key = "quick") { QuickField(quick, stringResource(R.string.today_quick_placeholder), onQuickChange, onQuickSubmit) }
         item(key = "mode") { ViewSwitch(view, onViewChange) }
         when (view) {
             TodayView.WIDGETS -> widgets(state, today, onComplete, onOpenInbox, onOpenTask)
@@ -205,15 +207,20 @@ fun TodayScreen(
 }
 
 @Composable
-private fun Header(today: LocalDate, nickname: String?) {
+private fun Header(today: LocalDate, nickname: String?, onOpenSettings: () -> Unit) {
     val date = Labels.longDay(today)
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-        Text(stringResource(R.string.title_today), style = MaterialTheme.typography.headlineMedium)
-        Text(
-            if (nickname.isNullOrBlank()) date else stringResource(R.string.today_subtitle, nickname, date),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.title_today), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                if (nickname.isNullOrBlank()) date else stringResource(R.string.today_subtitle, nickname, date),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onOpenSettings) {
+            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.title_settings))
+        }
     }
 }
 
@@ -247,26 +254,6 @@ private fun Progress(state: TodayViewModel.UiState) {
 
 @Composable
 private fun pluralLate(count: Int): String = pluralStringResource(R.plurals.today_late, count, count)
-
-@Composable
-private fun QuickField(text: String, onChange: (String) -> Unit, onSubmit: () -> Unit) {
-    val glass = LocalGlass.current
-    OutlinedTextField(
-        value = text,
-        onValueChange = onChange,
-        placeholder = { Text(stringResource(R.string.today_quick_placeholder)) },
-        singleLine = true,
-        shape = RoundedCornerShape(28.dp),
-        keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = glass.card,
-            focusedContainerColor = glass.card,
-            unfocusedBorderColor = glass.border,
-        ),
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
-    )
-}
 
 @Composable
 private fun ViewSwitch(view: TodayView, onChange: (TodayView) -> Unit) {

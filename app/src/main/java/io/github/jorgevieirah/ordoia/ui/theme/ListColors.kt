@@ -32,6 +32,9 @@ private val darkVariants: Map<Int, Color> = mapOf(
     0xFFB02F5D.toInt() to Color(0xFFFFB1C4), // rosa
 )
 
+/** Cores que a pessoa pode escolher para uma lista, na ordem do protótipo. */
+val ListPalette: List<Int> = darkVariants.keys.toList()
+
 @Composable
 fun listColor(stored: Int?): Color {
     if (stored == null) return MaterialTheme.colorScheme.outline
