@@ -29,6 +29,7 @@ Todo pull request e todo push na `main` rodam o [CI](.github/workflows/ci.yml). 
 - Todo PR passa no CI e só entra com o merge feito pelo Jorge.
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/).
 - Decisões técnicas registradas em [`docs/decisoes`](docs/decisoes).
+- Plano de testes, roteiro no celular e registro de bugs em [`docs/qualidade`](docs/qualidade).
 
 ## Licença
 
