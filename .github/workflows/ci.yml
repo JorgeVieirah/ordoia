@@ -40,6 +40,17 @@ jobs:
       - name: Testes de unidade
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Cobertura dos testes (Kover)
+        run: |
+          ./gradlew koverXmlReportDebug koverHtmlReportDebug koverLogDebug --stacktrace | tee kover.log
+          {
+            echo "## Cobertura dos testes"
+            echo
+            grep -i "coverage" kover.log || echo "Não foi possível ler a cobertura."
+            echo
+            echo "Relatório completo: artefato \`relatorios-...\`, pasta \`kover/\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Gerar APK de debug
         run: ./gradlew assembleDebug --stacktrace
 

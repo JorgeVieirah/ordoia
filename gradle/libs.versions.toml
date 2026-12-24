@@ -14,6 +14,7 @@ hilt = "2.61"
 robolectric = "4.18.1"
 coroutines = "1.11.0"
 androidxTestCore = "1.6.1"
+kover = "0.9.11"
 navigationCompose = "2.8.5"
 hiltNavigationCompose = "1.2.0"
 # Os ícones deixaram de sair no BOM do Compose; a última versão é a 1.7.8.
@@ -55,3 +56,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

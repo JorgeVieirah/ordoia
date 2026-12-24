@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -54,6 +55,29 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Cobertura dos testes de unidade (Kover). Relatórios: ./gradlew koverHtmlReportDebug
+kover {
+    reports {
+        filters {
+            excludes {
+                // Código gerado pelo Hilt, pelo Room e pelo Compose não conta.
+                classes(
+                    "*Hilt_*",
+                    "*_HiltModules*",
+                    "*_Factory*",
+                    "*_MembersInjector*",
+                    "*_Impl*",
+                    "*ComposableSingletons*",
+                    "dagger.hilt.internal.*",
+                    "hilt_aggregated_deps.*",
+                    "*.BuildConfig",
+                )
+                annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+            }
+        }
+    }
 }
 
 dependencies {
