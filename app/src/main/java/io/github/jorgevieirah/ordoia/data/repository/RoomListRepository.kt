@@ -63,14 +63,11 @@ class RoomListRepository @Inject constructor(
     }
 
     override suspend fun rename(id: String, name: String) {
-        val cleanName = cleanName(name)
-        val list = listDao.getById(id) ?: return
-        listDao.update(list.copy(name = cleanName, updatedAt = clock.millis()))
+        listDao.updateName(id, cleanName(name), clock.millis())
     }
 
     override suspend fun setColor(id: String, color: Int) {
-        val list = listDao.getById(id) ?: return
-        listDao.update(list.copy(color = color, updatedAt = clock.millis()))
+        listDao.updateColor(id, color, clock.millis())
     }
 
     override suspend fun reorder(orderedIds: List<String>) {
@@ -81,14 +78,12 @@ class RoomListRepository @Inject constructor(
     }
 
     override suspend fun archive(id: String) {
-        val list = listDao.getById(id) ?: return
         val now = clock.millis()
-        listDao.update(list.copy(archivedAt = now, updatedAt = now))
+        listDao.updateArchivedAt(id, archivedAt = now, now = now)
     }
 
     override suspend fun unarchive(id: String) {
-        val list = listDao.getById(id) ?: return
-        listDao.update(list.copy(archivedAt = null, updatedAt = clock.millis()))
+        listDao.updateArchivedAt(id, archivedAt = null, now = clock.millis())
     }
 
     override suspend fun delete(id: String, mode: DeleteListMode) {

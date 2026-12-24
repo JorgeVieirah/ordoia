@@ -18,7 +18,10 @@ package io.github.jorgevieirah.ordoia.data.repository
 import android.app.Application
 import io.github.jorgevieirah.ordoia.data.local.OrdoDatabase
 import io.github.jorgevieirah.ordoia.domain.model.DeleteListMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -146,5 +149,19 @@ class ListAndProfileRepositoryTest {
         assertTrue(tags.observeAll().first().isEmpty())
         assertNull(tasks.observeTask(t).first())
         assertEquals(listOf("Trabalho", "Faculdade (IC)", "Outros projetos"), lists.observeActive().first().map { it.name })
+    }
+
+    @Test
+    fun renomear_e_trocar_a_cor_ao_mesmo_tempo_nao_perde_nenhuma_das_duas() = runTest {
+        val id = lists.create("Projeto", 1)
+        repeat(20) { i ->
+            coroutineScope {
+                launch(Dispatchers.IO) { lists.rename(id, "Projeto $i") }
+                launch(Dispatchers.IO) { lists.setColor(id, 100 + i) }
+            }
+            val list = lists.observeList(id).first()!!
+            assertEquals("Projeto $i", list.name)
+            assertEquals(100 + i, list.color)
+        }
     }
 }

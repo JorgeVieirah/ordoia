@@ -52,6 +52,16 @@ interface ListDao {
     @Update
     suspend fun update(list: ListEntity)
 
+    // Atualizações de um campo só: duas mudanças seguidas (nome e cor) não se sobrescrevem.
+    @Query("UPDATE lists SET name = :name, updatedAt = :now WHERE id = :id")
+    suspend fun updateName(id: String, name: String, now: Long)
+
+    @Query("UPDATE lists SET color = :color, updatedAt = :now WHERE id = :id")
+    suspend fun updateColor(id: String, color: Int, now: Long)
+
+    @Query("UPDATE lists SET archivedAt = :archivedAt, updatedAt = :now WHERE id = :id")
+    suspend fun updateArchivedAt(id: String, archivedAt: Long?, now: Long)
+
     @Query("UPDATE lists SET position = :position, updatedAt = :now WHERE id = :id")
     suspend fun updatePosition(id: String, position: Int, now: Long)
 
