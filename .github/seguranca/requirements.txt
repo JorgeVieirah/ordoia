@@ -1,0 +1,2 @@
+mobsfscan==1.2.0
+zizmor==1.33.1

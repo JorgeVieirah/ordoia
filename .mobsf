@@ -1,0 +1,7 @@
+---
+# Configuração do mobsfscan (verificação de segurança do código).
+ignore-rules:
+  # StrandHogg 2.0: a própria regra diz que apps com targetSdk 29 ou maior estão
+  # protegidos pelo Android. O OrdoIA usa targetSdk 36, mas ele fica no
+  # build.gradle.kts, que a ferramenta não lê.
+  - android_task_hijacking2
