@@ -17,6 +17,7 @@ package io.github.jorgevieirah.ordoia.ui.task
 
 import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import io.github.jorgevieirah.ordoia.data.local.OrdoDatabase
 import io.github.jorgevieirah.ordoia.data.repository.RoomListRepository
 import io.github.jorgevieirah.ordoia.data.repository.RoomTagRepository
@@ -27,6 +28,7 @@ import io.github.jorgevieirah.ordoia.domain.model.RecurrenceType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -65,14 +67,20 @@ class TaskDetailViewModelTest {
         lists = RoomListRepository(db, clock)
     }
 
+    // ViewModels criados no teste; o escopo deles é cancelado antes de fechar o banco
+    // e devolver o Dispatchers.Main, senão um salvamento atrasado ainda pode rodar.
+    private val created = mutableListOf<TaskDetailViewModel>()
+
     @After
     fun tearDown() {
+        created.forEach { it.viewModelScope.cancel() }
         db.close()
         Dispatchers.resetMain()
     }
 
     private fun viewModel(id: String) =
         TaskDetailViewModel(SavedStateHandle(mapOf(TaskDetailViewModel.ARG_TASK_ID to id)), tasks, lists, tags, clock)
+            .also { created += it }
 
     @Test
     fun repetir_sem_prazo_coloca_prazo_de_hoje_e_avisa() = runTest {

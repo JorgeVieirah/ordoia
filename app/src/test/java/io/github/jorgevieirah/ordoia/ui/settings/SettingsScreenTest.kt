@@ -40,7 +40,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import io.github.jorgevieirah.ordoia.data.repository.RoomProfileRepository
@@ -107,7 +106,7 @@ class SettingsScreenTest {
         compose.setContent { TestHost { SettingsRoute(onBack = {}, viewModel = vm) } }
 
         compose.waitForText("Apagar todos os dados")
-        compose.onNodeWithText("Apagar todos os dados").performScrollTo().performClick()
+        compose.onNodeWithText("Apagar todos os dados").performClick()
         compose.waitForText("Apagar todos os dados?")
 
         val confirmar = compose.onNodeWithText("Apagar")

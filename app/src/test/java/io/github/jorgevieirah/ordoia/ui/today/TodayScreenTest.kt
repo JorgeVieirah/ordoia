@@ -117,17 +117,19 @@ class TodayScreenTest {
     }
 
     @Test
-    fun concluir_atualiza_o_contador_e_tocar_de_novo_reabre() {
+    fun concluir_tira_da_lista_atualiza_o_contador_e_desfazer_traz_de_volta() {
         runBlocking { tasks.capture("Entregar relatório", dueDate = sabado) }
         showToday()
 
         compose.waitForDescription("Concluir: Entregar relatório")
         compose.onNodeWithContentDescription("Concluir: Entregar relatório").performClick()
 
-        compose.waitForDescription("Reabrir: Entregar relatório")
+        // Em Hoje a concluída sai da lista e entra no contador.
         compose.waitForText("1 de 1 feitas")
+        compose.waitForTextGone("Entregar relatório")
 
-        compose.onNodeWithContentDescription("Reabrir: Entregar relatório").performClick()
+        compose.waitForText("Tarefa concluída")
+        compose.onNodeWithText("Desfazer").performClick()
         compose.waitForDescription("Concluir: Entregar relatório")
         compose.waitForText("0 de 1 feitas")
     }
