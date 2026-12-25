@@ -39,7 +39,7 @@ Legenda: ✅ existe · 🔜 entra nesta frente (PR indicado) · 📱 conferido n
 Pontos de atenção:
 
 - H04: o campo rápido de Hoje e da Lista fica aberto depois de salvar; a janela do botão + fecha. O Jorge decidiu em 22/12 manter assim: o critério "o campo fica aberto" vale para o campo rápido.
-- H09: em Hoje a tarefa concluída sai da lista e entra no contador; riscada no fim só nas telas Lista e Etiqueta. O Jorge decidiu em 25/12 manter assim.
+- H09: em Hoje a tarefa concluída sai da lista e entra no contador; riscada no fim só na tela da Lista. O Jorge decidiu em 25/12 manter assim.
 - H16: "mudar o prazo a partir dos Próximos dias" hoje acontece abrindo a tarefa (tela Tarefa → Prazo). O roteiro (item 7.3) confere se isso basta para o Jorge.
 
 ## PRs desta frente
