@@ -26,7 +26,14 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import io.github.jorgevieirah.ordoia.ui.theme.OrdoIATheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 
 /**
  * Apoio dos testes de interface (A6). Rodam com Robolectric, sem emulador.
@@ -62,3 +69,19 @@ fun ComposeContentTestRule.waitForDescription(description: String) =
 /** Espera uma condição sobre o banco, deixando a interface andar entre as tentativas. */
 fun ComposeContentTestRule.waitForData(condition: suspend () -> Boolean) =
     waitUntil(WAIT_MS) { runBlocking { condition() } }
+
+/**
+ * Troca o Dispatchers.Main dos ViewModels por um que roda na hora, como nos testes
+ * de ViewModel. Sem isso, as transações do Room esperam o looper principal do
+ * Robolectric enquanto o teste espera o banco, e nada anda.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainDispatcherRule : TestWatcher() {
+    override fun starting(description: Description) {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    override fun finished(description: Description) {
+        Dispatchers.resetMain()
+    }
+}

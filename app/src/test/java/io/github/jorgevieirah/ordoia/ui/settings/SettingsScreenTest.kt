@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import io.github.jorgevieirah.ordoia.data.local.OrdoDatabase
 import io.github.jorgevieirah.ordoia.data.repository.TestClock
 import io.github.jorgevieirah.ordoia.data.repository.inMemoryDatabase
+import io.github.jorgevieirah.ordoia.ui.testing.MainDispatcherRule
 import io.github.jorgevieirah.ordoia.ui.testing.TALL_SCREEN
 import io.github.jorgevieirah.ordoia.ui.testing.TestHost
 import io.github.jorgevieirah.ordoia.ui.testing.waitForData
@@ -71,7 +72,10 @@ private class MemoryAppearance : AppearanceRepository {
 @Config(sdk = [35], application = Application::class, qualifiers = TALL_SCREEN)
 class SettingsScreenTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val main = MainDispatcherRule()
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
 
     private lateinit var db: OrdoDatabase
