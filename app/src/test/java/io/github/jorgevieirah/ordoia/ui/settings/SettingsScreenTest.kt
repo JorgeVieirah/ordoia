@@ -21,7 +21,6 @@ import io.github.jorgevieirah.ordoia.data.local.OrdoDatabase
 import io.github.jorgevieirah.ordoia.data.repository.TestClock
 import io.github.jorgevieirah.ordoia.data.repository.inMemoryDatabase
 import io.github.jorgevieirah.ordoia.ui.testing.MainDispatcherRule
-import io.github.jorgevieirah.ordoia.ui.testing.TALL_SCREEN
 import io.github.jorgevieirah.ordoia.ui.testing.TestHost
 import io.github.jorgevieirah.ordoia.ui.testing.waitForData
 import kotlinx.coroutines.flow.first
@@ -40,6 +39,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import io.github.jorgevieirah.ordoia.data.repository.RoomProfileRepository
@@ -68,7 +68,7 @@ private class MemoryAppearance : AppearanceRepository {
 
 /** Apagar todos os dados só com APAGAR digitado (H17). */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class, qualifiers = TALL_SCREEN)
+@Config(sdk = [35], application = Application::class)
 class SettingsScreenTest {
 
     @get:Rule(order = 0)
@@ -121,7 +121,7 @@ class SettingsScreenTest {
         }
 
         compose.waitForText("Apagar todos os dados")
-        compose.onNodeWithText("Apagar todos os dados").performClick()
+        compose.onNodeWithText("Apagar todos os dados").performScrollTo().performClick()
         compose.waitForText("Apagar todos os dados?")
 
         val confirmar = compose.onNodeWithText("Apagar")
