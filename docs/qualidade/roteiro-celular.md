@@ -33,9 +33,9 @@ Antes: deixe pelo menos 3 tarefas para hoje com prioridades diferentes e 1 atras
 - [ ] 3.1 As atrasadas aparecem primeiro, destacadas; depois as de hoje. Em cada grupo: Alta, Média, Baixa, nenhuma.
 - [ ] 3.2 Cada linha mostra título, a lista com a cor dela e a prioridade.
 - [ ] 3.3 O contador mostra "X de Y feitas".
-- [ ] 3.4 Tocar no círculo conclui: a tarefa fica riscada, vai para o fim e o contador muda na hora.
+- [ ] 3.4 Tocar no círculo conclui: em Hoje a tarefa sai da lista e o contador muda na hora (decisão do Jorge em 25/12). Na tela de uma Lista, a concluída fica riscada no fim.
 - [ ] 3.5 O aviso "Tarefa concluída" tem **Desfazer**; tocar nele reabre a tarefa.
-- [ ] 3.6 Tocar no círculo de uma concluída também reabre.
+- [ ] 3.6 Dentro de uma Lista, tocar no círculo de uma concluída reabre a tarefa.
 - [ ] 3.7 Tocar no ícone de adiar (relógio com "z"): a tarefa some de Hoje e aparece amanhã em **Próximos**. Funciona também com a atrasada.
 - [ ] 3.8 Trocar para o modo **Widgets** e voltar para **Lista**: os quadros mostram os mesmos números.
 - [ ] 3.9 Concluir tudo de hoje (ou adiar): aparece "Nada para hoje".

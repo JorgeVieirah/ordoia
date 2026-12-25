@@ -53,6 +53,18 @@ android {
     }
 }
 
+// No CI, um teste que falha mostra a mensagem e a pilha completas no log.
+tasks.withType<Test>().configureEach {
+    // O Robolectric guarda os objetos de texto de todas as telas desenhadas; com os
+    // testes de interface, os 512 MB padrão acabam.
+    maxHeapSize = "2g"
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = true
+    }
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
@@ -108,6 +120,9 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    // Testes de interface em Compose rodando no Robolectric (A6), sem emulador.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
