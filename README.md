@@ -22,6 +22,8 @@ Pela linha de comando:
 
 Todo pull request e todo push na `main` rodam o [CI](.github/workflows/ci.yml). O APK de debug fica em **Actions → execução → Artifacts → `ordoia-debug-...`**. Baixe o zip, extraia o `.apk` e instale no celular (permita "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos).
 
+As [verificações de segurança](.github/workflows/seguranca.yml) rodam junto e também toda segunda-feira: Gitleaks (senhas), OSV-Scanner (bibliotecas), zizmor (configuração do CI) e mobsfscan (código).
+
 ## Como trabalhamos
 
 - Uma issue por história, com critério de aceite e caso de uso de origem.

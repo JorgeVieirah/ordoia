@@ -1,0 +1,11 @@
+// Usado só pelo workflow de segurança: grava em app/gradle.lockfile a lista exata
+// de bibliotecas que vão dentro do APK de release, para o OSV-Scanner conferir.
+// Uso: ./gradlew -I .github/seguranca/bibliotecas.init.gradle :app:dependencies \
+//        --configuration releaseRuntimeClasspath --write-locks
+allprojects {
+    configurations.configureEach {
+        if (name == "releaseRuntimeClasspath") {
+            resolutionStrategy.activateDependencyLocking()
+        }
+    }
+}
