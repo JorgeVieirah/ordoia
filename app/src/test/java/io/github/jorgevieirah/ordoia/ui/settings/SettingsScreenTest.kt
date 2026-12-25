@@ -103,7 +103,22 @@ class SettingsScreenTest {
     @Test
     fun apagar_so_libera_com_a_palavra_e_volta_ao_primeiro_uso() {
         val vm = SettingsViewModel(profile, MemoryAppearance())
-        compose.setContent { TestHost { SettingsRoute(onBack = {}, viewModel = vm) } }
+        // Tela com estado fixo: só o Apagar passa pelo ViewModel de verdade.
+        val fixed = SettingsViewModel.UiState(loading = false, nickname = "Jorge")
+        compose.setContent {
+            TestHost {
+                SettingsScreen(
+                    state = fixed,
+                    name = "Jorge",
+                    onBack = {},
+                    onNameChange = {},
+                    onAccent = {},
+                    onDarkTheme = {},
+                    onGlass = {},
+                    onErase = vm::eraseAll,
+                )
+            }
+        }
 
         compose.waitForText("Apagar todos os dados")
         compose.onNodeWithText("Apagar todos os dados").performClick()
