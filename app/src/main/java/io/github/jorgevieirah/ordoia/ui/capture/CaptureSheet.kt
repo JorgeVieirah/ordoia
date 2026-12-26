@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.jorgevieirah.ordoia.R
+import io.github.jorgevieirah.ordoia.domain.model.TextLimits
 import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
 
 /** Painel inferior de captura rápida, aberto pelo botão +. */
@@ -95,7 +96,7 @@ fun CaptureSheet(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = draft,
-                    onValueChange = { draft = it },
+                    onValueChange = { draft = TextLimits.limit(draft, it, TextLimits.TITLE) },
                     placeholder = { Text(stringResource(R.string.capture_placeholder)) },
                     singleLine = true,
                     shape = RoundedCornerShape(28.dp),
