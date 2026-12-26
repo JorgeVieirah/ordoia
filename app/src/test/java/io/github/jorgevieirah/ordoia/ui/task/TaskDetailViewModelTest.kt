@@ -154,6 +154,32 @@ class TaskDetailViewModelTest {
     }
 
     @Test
+    fun etiqueta_so_com_cerquilha_e_ignorada() = runTest {
+        val id = tasks.capture("Relatório")
+        val vm = viewModel(id)
+        vm.addTag("#")
+        vm.addTag(" ## ")
+        vm.addTag("IC")
+
+        val salvo = tasks.observeTask(id).first { it!!.tags.isNotEmpty() }!!
+        assertEquals(listOf("IC"), salvo.tags.map { it.name })
+    }
+
+    @Test
+    fun titulo_e_notas_gigantes_sao_cortados_no_limite() = runTest {
+        val id = tasks.capture("Relatório")
+        val vm = viewModel(id)
+        vm.title.first { it != null }
+        vm.onTitleChange("a".repeat(3_000_000))
+        vm.onNotesChange("b".repeat(3_000_000))
+        vm.saveText()
+
+        val salvo = tasks.observeTask(id).first { it!!.notes != null }!!
+        assertEquals(500, salvo.title.length)
+        assertEquals(20_000, salvo.notes!!.length)
+    }
+
+    @Test
     fun excluir_chama_o_retorno() = runTest {
         val id = tasks.capture("Apagar isto")
         val vm = viewModel(id)
