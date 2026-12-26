@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 ou mais novo: só copia para a nuvem se o backup for criptografado
+     com o bloqueio de tela. A troca de celular (aparelho para aparelho) continua valendo. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true" />
+</data-extraction-rules>

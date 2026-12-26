@@ -5,3 +5,5 @@ ignore-rules:
   # protegidos pelo Android. O OrdoIA usa targetSdk 36, mas ele fica no
   # build.gradle.kts, que a ferramenta não lê.
   - android_task_hijacking2
+  # O backup é intencional e só vai para a nuvem criptografado (res/xml/regras_backup.xml).
+  - android_manifest_allow_backup
