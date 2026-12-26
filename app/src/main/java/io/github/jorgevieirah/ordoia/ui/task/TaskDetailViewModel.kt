@@ -26,6 +26,7 @@ import io.github.jorgevieirah.ordoia.domain.model.Tag
 import io.github.jorgevieirah.ordoia.domain.model.TaskDetail
 import io.github.jorgevieirah.ordoia.domain.model.TaskDraft
 import io.github.jorgevieirah.ordoia.domain.model.TaskList
+import io.github.jorgevieirah.ordoia.domain.model.TextLimits
 import io.github.jorgevieirah.ordoia.domain.model.toDraft
 import io.github.jorgevieirah.ordoia.domain.repository.ListRepository
 import io.github.jorgevieirah.ordoia.domain.repository.TagRepository
@@ -103,12 +104,12 @@ class TaskDetailViewModel @Inject constructor(
     }
 
     fun onTitleChange(text: String) {
-        _title.value = text
+        _title.value = TextLimits.limit(_title.value.orEmpty(), text, TextLimits.TITLE)
         saveTextSoon()
     }
 
     fun onNotesChange(text: String) {
-        _notes.value = text
+        _notes.value = TextLimits.limit(_notes.value.orEmpty(), text, TextLimits.NOTES)
         saveTextSoon()
     }
 
@@ -173,8 +174,10 @@ class TaskDetailViewModel @Inject constructor(
     }
 
     fun addTag(name: String) {
-        if (name.isBlank()) return
-        viewModelScope.launch { tasks.addTag(taskId, name.trim().removePrefix("#")) }
+        // Só "#" não é nome de etiqueta: ignora, como o campo vazio.
+        val clean = name.trim().trimStart('#').trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch { tasks.addTag(taskId, clean) }
     }
 
     fun removeTag(tagId: String) {

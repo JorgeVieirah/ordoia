@@ -96,6 +96,7 @@ import io.github.jorgevieirah.ordoia.domain.model.Subtask
 import io.github.jorgevieirah.ordoia.domain.model.Tag
 import io.github.jorgevieirah.ordoia.domain.model.TaskDetail
 import io.github.jorgevieirah.ordoia.domain.model.TaskList
+import io.github.jorgevieirah.ordoia.domain.model.TextLimits
 import io.github.jorgevieirah.ordoia.ui.components.priorityRing
 import io.github.jorgevieirah.ordoia.ui.format.Labels
 import io.github.jorgevieirah.ordoia.ui.theme.listColor
@@ -486,7 +487,7 @@ private fun TagEditor(
     }
     OutlinedTextField(
         value = draft,
-        onValueChange = { draft = it },
+        onValueChange = { draft = TextLimits.limit(draft, it, TextLimits.TAG) },
         placeholder = { Text(stringResource(R.string.task_add_tag)) },
         singleLine = true,
         shape = RoundedCornerShape(8.dp),
@@ -532,7 +533,7 @@ private fun AddLine(placeholder: Int, onAdd: (String) -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
     TextField(
         value = draft,
-        onValueChange = { draft = it },
+        onValueChange = { draft = TextLimits.limit(draft, it, TextLimits.TITLE) },
         placeholder = { Text(stringResource(placeholder)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),

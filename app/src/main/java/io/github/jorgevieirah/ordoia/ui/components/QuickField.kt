@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.github.jorgevieirah.ordoia.domain.model.TextLimits
 import io.github.jorgevieirah.ordoia.ui.theme.LocalGlass
 
 /** Campo de captura rápida no topo de Hoje e da Lista (H04, H05). */
@@ -42,7 +43,7 @@ fun QuickField(
     val glass = LocalGlass.current
     OutlinedTextField(
         value = text,
-        onValueChange = onChange,
+        onValueChange = { onChange(TextLimits.limit(text, it, TextLimits.TITLE)) },
         placeholder = { Text(placeholder) },
         singleLine = true,
         shape = RoundedCornerShape(28.dp),
