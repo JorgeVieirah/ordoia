@@ -16,7 +16,7 @@
 
     <!-- Primeiro uso (H02, H03) -->
     <string name="onboarding_title">Bem-vindo ao OrdoIA</string>
-    <string name="onboarding_subtitle">Tudo fica salvo só no seu celular. Leva 10 segundos.</string>
+    <string name="onboarding_subtitle">Suas tarefas ficam salvas no seu celular. Leva 10 segundos.</string>
     <string name="onboarding_name_label">Como quer ser chamado?</string>
     <string name="onboarding_name_placeholder">Seu nome ou apelido</string>
     <string name="onboarding_accent_label">Cor de destaque</string>
@@ -208,7 +208,7 @@
     <string name="settings_glass">Efeito de vidro</string>
     <string name="settings_glass_hint">Fundo colorido e cartões translúcidos</string>
     <string name="settings_data">Dados</string>
-    <string name="settings_data_text">Tudo fica salvo só neste aparelho. Nada vai para a internet nesta versão.</string>
+    <string name="settings_data_text">Tudo fica salvo neste aparelho, e o app não usa a internet. Se o backup do Android estiver ligado, sua conta Google pode guardar uma cópia criptografada.</string>
     <string name="settings_erase">Apagar todos os dados</string>
     <string name="settings_about">OrdoIA v%1$s · código aberto, licença Apache 2.0</string>
     <string name="erase_title">Apagar todos os dados?</string>
